@@ -29,6 +29,10 @@ export default function WritingExamApp() {
   const [gradeResult, setGradeResult] = useState(null);
   const [showSolutions, setShowSolutions] = useState(false);
 
+  // Trạng thái chống chụp màn hình & chống gian lận
+  const [isBlurred, setIsBlurred] = useState(false);
+  const [violationCount, setViolationCount] = useState(0);
+
   useEffect(() => {
     if (screen !== 'exam') return;
     const timer = setInterval(() => {
@@ -42,6 +46,67 @@ export default function WritingExamApp() {
       });
     }, 1000);
     return () => clearInterval(timer);
+  }, [screen]);
+
+  // Kích hoạt 4 lớp bảo vệ khi đang trong phòng thi
+  useEffect(() => {
+    if (screen !== 'exam') return;
+
+    const triggerSecurityAlert = (reason) => {
+      setIsBlurred(true);
+      setViolationCount((prev) => prev + 1);
+      setToastMsg(`⚠️ CẢNH BÁO BẢO MẬT: ${reason}`);
+    };
+
+    const handleContextMenu = (e) => {
+      e.preventDefault();
+    };
+
+    const handleKeyDown = (e) => {
+      // Chặn PrintScreen, Ctrl+C, Ctrl+P, Ctrl+S, Ctrl+U, F12
+      if (
+        e.key === 'PrintScreen' ||
+        (e.ctrlKey && ['c', 'p', 's', 'u'].includes(e.key.toLowerCase())) ||
+        (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        triggerSecurityAlert('Không được phép chụp màn hình hoặc sao chép đề thi!');
+      }
+    };
+
+    const handleKeyUp = (e) => {
+      if (e.key === 'PrintScreen') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('').catch(() => {});
+        }
+        triggerSecurityAlert('Phát hiện thao tác chụp màn hình!');
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        triggerSecurityAlert('Bạn vừa rời khỏi màn hình phòng thi!');
+      }
+    };
+
+    const handleWindowBlur = () => {
+      triggerSecurityAlert('Cửa sổ thi mất tiêu điểm (chuyển ứng dụng / công cụ chụp ảnh)!');
+    };
+
+    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keyup', handleKeyUp);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keyup', handleKeyUp);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
   }, [screen]);
 
   const formatTime = (sec) => {
@@ -76,6 +141,8 @@ export default function WritingExamApp() {
     setPart(1);
     setLoginError('');
     setCurrentUser(found);
+    setViolationCount(0);
+    setIsBlurred(false);
     setTimeLeft(1800);
     setScreen('exam');
   };
@@ -87,6 +154,7 @@ export default function WritingExamApp() {
 
   const handleSubmitExam = async () => {
     setConfirmModal(false);
+    setIsBlurred(false);
     setScreen('result');
     setIsGrading(true);
     try {
@@ -96,7 +164,7 @@ export default function WritingExamApp() {
         body: JSON.stringify({
           studentName: currentUser.fullName,
           sbd: currentUser.sbd,
-          testTitle: `${activeP1.setTitle} + ${activeP2.title}`,
+          testTitle: `${activeP1.setTitle} + ${activeP2.title} (Cảnh báo bảo mật: ${violationCount})`,
           part1Questions: activeP1.questions,
           part1Answers: p1Ans,
           part2Prompt: activeP2.prompt,
@@ -198,7 +266,7 @@ export default function WritingExamApp() {
             KẾT QUẢ BÀI THI WRITING B1 — {currentUser.fullName.toUpperCase()} ({currentUser.sbd})
           </h2>
           <div style={{ textAlign: 'center', fontSize: 13, color: '#4a5568', marginBottom: 20 }}>
-            Mã đề thi: <strong>{activeP1.setTitle}</strong> &amp; <strong>{activeP2.title}</strong>
+            Mã đề thi: <strong>{activeP1.setTitle}</strong> &amp; <strong>{activeP2.title}</strong> | Số lần cảnh báo rời màn hình/chụp ảnh: <strong style={{ color: violationCount > 0 ? '#e53e3e' : '#2f855a' }}>{violationCount}</strong>
           </div>
 
           {isGrading ? (
@@ -295,8 +363,35 @@ export default function WritingExamApp() {
   const wordCountPart2 = p2Text.trim() ? p2Text.trim().split(/\s+/).length : 0;
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', fontFamily: 'Arial, sans-serif', background: '#f4f6f9' }}>
-      <div style={{ height: 48, background: '#e2e8f0', borderBottom: '1px solid #cbd5e0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', flexShrink: 0 }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', fontFamily: 'Arial, sans-serif', background: '#f4f6f9', userSelect: 'none', WebkitUserSelect: 'none', position: 'relative' }}>
+      {/* Lớp Watermark chìm định danh học viên */}
+      <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 10, overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignContent: 'space-around', justifyContent: 'space-around', opacity: 0.08 }}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} style={{ transform: 'rotate(-25deg)', fontSize: 18, fontWeight: 800, color: '#1a202c', padding: 30, whiteSpace: 'nowrap' }}>
+            {currentUser.fullName} — {currentUser.sbd} — FOBI B1
+          </div>
+        ))}
+      </div>
+
+      {/* Màn chắn đen khi phát hiện chụp màn hình hoặc chuyển tab */}
+      {isBlurred && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.97)', backdropFilter: 'blur(16px)', zIndex: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', textAlign: 'center', padding: 24 }}>
+          <div style={{ fontSize: 48, marginBottom: 12 }}>🛡️</div>
+          <h2 style={{ color: '#fc8181', margin: '0 0 10px 0' }}>ĐỀ THI ĐÃ TẠM ẨN ĐỂ BẢO MẬT</h2>
+          <p style={{ maxWidth: 480, lineHeight: 1.6, fontSize: 15, color: '#e2e8f0' }}>
+            Hệ thống phát hiện thao tác <strong>chụp màn hình, mở công cụ ngoài hoặc rời khỏi tab thi</strong>.<br />
+            Số lần ghi nhận cảnh báo của tài khoản <strong>{currentUser.fullName} ({currentUser.sbd})</strong>: <span style={{ color: '#fc8181', fontWeight: 700 }}>{violationCount} lần</span> (dữ liệu này sẽ gửi kèm báo cáo điểm).
+          </p>
+          <button
+            onClick={() => setIsBlurred(false)}
+            style={{ marginTop: 18, padding: '10px 26px', borderRadius: 20, border: 'none', background: '#38b2ac', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
+          >
+            TIẾP TỤC LÀM BÀI
+          </button>
+        </div>
+      )}
+
+      <div style={{ height: 48, background: '#e2e8f0', borderBottom: '1px solid #cbd5e0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', flexShrink: 0, zIndex: 20 }}>
         <div style={{ fontWeight: 700, color: '#2d3748', fontSize: 15 }}>
           {currentUser.fullName} ({currentUser.sbd})
         </div>
@@ -321,9 +416,9 @@ export default function WritingExamApp() {
         </div>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '24px 36px', background: '#fff' }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '24px 36px', background: '#fff', zIndex: 5 }}>
         {toastMsg && (
-          <div style={{ position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', background: '#38a169', color: '#fff', padding: '10px 28px', borderRadius: 6, fontWeight: 700, zIndex: 50, boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
+          <div style={{ position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', background: toastMsg.includes('CẢNH BÁO') ? '#e53e3e' : '#38a169', color: '#fff', padding: '10px 28px', borderRadius: 6, fontWeight: 700, zIndex: 50, boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
             {toastMsg}
           </div>
         )}
@@ -382,7 +477,7 @@ export default function WritingExamApp() {
         </div>
       </div>
 
-      <div style={{ height: 54, background: '#e2e8f0', borderTop: '1px solid #cbd5e0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', flexShrink: 0 }}>
+      <div style={{ height: 54, background: '#e2e8f0', borderTop: '1px solid #cbd5e0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', flexShrink: 0, zIndex: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ display: 'flex', border: '1px solid #4a5568', background: '#fff' }}>
             <div style={{ background: '#2d3748', color: '#fff', padding: '4px 14px', textAlign: 'center', fontSize: 12, fontWeight: 700, lineHeight: 1.2 }}>
