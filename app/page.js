@@ -106,52 +106,64 @@ export default function WritingExamApp() {
     return `${m} : ${s}`;
   };
 
+  // Chuẩn hóa chuỗi: không phân biệt hoa/thường, bỏ dấu câu, gộp mọi khoảng trắng dư thừa
   const normalizeSentence = (str) =>
     (str || '')
       .toLowerCase()
-      .replace(/[.,!?;:'"()]/g, '')
+      .replace(/[.,!?;:'"()]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-// Chấm điểm tức thì 0 giây ngay trên trình duyệt (hỗ trợ nhiều đáp án ngăn cách bởi / và từ tùy chọn trong ngoặc)
+
+  // Mở rộng tất cả các biến thể đáp án ngăn cách bởi dấu / (kể cả dạng viết gộp từ: "more/better than")
+  const expandSlashVariants = (phrase) => {
+    const tokens = (phrase || '').trim().split(/\s+/);
+    let combinations = [''];
+
+    tokens.forEach((token) => {
+      if (token.includes('/')) {
+        const subOptions = token.split('/').map((s) => s.trim()).filter(Boolean);
+        const nextCombos = [];
+        combinations.forEach((prefix) => {
+          subOptions.forEach((opt) => {
+            nextCombos.push(`${prefix} ${opt}`.trim());
+          });
+        });
+        combinations = nextCombos;
+      } else {
+        combinations = combinations.map((prefix) => `${prefix} ${token}`.trim());
+      }
+    });
+
+    return combinations;
+  };
+
   const computeInstantEvaluation = () => {
     const totalQ = activeP1.questions.length;
     const ptsPerQ = 10 / totalQ;
     let correctCount = 0;
 
-    // Hàm tách các biến thể đáp án hợp lệ từ chuỗi sampleAnswer (vd: "more than / better than" -> ["more than", "better than"])
-    const expandVariants = (raw) => {
-      const base = (raw || '').trim();
-      // Tách theo dấu /
-      const slashParts = base.split('/').map((s) => s.trim()).filter(Boolean);
-      const results = new Set();
-
-      slashParts.forEach((part) => {
-        // Phương án 1: Giữ nội dung trong ngoặc đơn (bỏ dấu ngoặc)
-        const withOptional = normalizeSentence(part.replace(/[()]/g, ''));
-        // Phương án 2: Bỏ hẳn cụm trong ngoặc đơn
-        const withoutOptional = normalizeSentence(part.replace(/\([^)]*\)/g, ''));
-        if (withOptional) results.add(withOptional);
-        if (withoutOptional) results.add(withoutOptional);
-      });
-
-      return Array.from(results);
-    };
-
     const p1Items = activeP1.questions.map((q, idx) => {
       const userAns = (p1Ans[idx] || '').trim();
-      const normUser = normalizeSentence(userAns);
+      const normUser = normalizeSentence(userAns.replace(/\//g, ' '));
       const normPrefix = normalizeSentence(q.prefix);
       const normSuffix = normalizeSentence(q.suffix);
 
       const acceptableAnswers = new Set();
-      expandVariants(q.sampleAnswer).forEach((variant) => {
-        // 1. Chỉ phần điền vào chỗ trống
-        acceptableAnswers.add(variant);
-        // 2. Học viên gõ cả câu hoàn chỉnh (prefix + variant + suffix)
-        acceptableAnswers.add(normalizeSentence(`${normPrefix} ${variant} ${normSuffix}`));
-        // 3. Học viên gõ kèm prefix hoặc kèm suffix
-        if (normPrefix) acceptableAnswers.add(normalizeSentence(`${normPrefix} ${variant}`));
-        if (normSuffix) acceptableAnswers.add(normalizeSentence(`${variant} ${normSuffix}`));
+      const rawSlashGroups = (q.sampleAnswer || '').split(/\s+\/\s+/);
+
+      rawSlashGroups.forEach((group) => {
+        expandSlashVariants(group).forEach((variant) => {
+          const withOpt = normalizeSentence(variant.replace(/[()]/g, ''));
+          const withoutOpt = normalizeSentence(variant.replace(/\([^)]*\)/g, ''));
+
+          [withOpt, withoutOpt].forEach((cleanVar) => {
+            if (!cleanVar) return;
+            acceptableAnswers.add(cleanVar);
+            acceptableAnswers.add(normalizeSentence(`${normPrefix} ${cleanVar} ${normSuffix}`));
+            if (normPrefix) acceptableAnswers.add(normalizeSentence(`${normPrefix} ${cleanVar}`));
+            if (normSuffix) acceptableAnswers.add(normalizeSentence(`${cleanVar} ${normSuffix}`));
+          });
+        });
       });
 
       const isCorrect = normUser.length > 0 && acceptableAnswers.has(normUser);
@@ -170,63 +182,6 @@ export default function WritingExamApp() {
     const p1Score10 = Number((correctCount * ptsPerQ).toFixed(1));
     const words = p2Text.trim() ? p2Text.trim().split(/\s+/).length : 0;
 
-    let estP2Score20 = 0;
-    let p2InstantComment = '';
-    if (words === 0) {
-      estP2Score20 = 0;
-      p2InstantComment = 'Bài viết đạt 0 từ. Cần kiểm soát độ dài nằm gọn trong khoảng 35–45 từ để không bị trừ điểm định dạng.';
-    } else if (words < 30) {
-      estP2Score20 = 8;
-      p2InstantComment = `Bài viết đạt ${words} từ (thiếu so với mốc tối thiểu 35 từ). Cần bổ sung thêm ý để đạt chuẩn 35–45 từ.`;
-    } else if (words <= 50) {
-      estP2Score20 = 16;
-      p2InstantComment = `Bài viết đạt ${words} từ — kiểm soát độ dài rất tốt trong vùng chuẩn 35–45 từ.`;
-    } else {
-      estP2Score20 = 13;
-      p2InstantComment = `Bài viết đạt ${words} từ (vượt quá giới hạn 45 từ). Cần rút gọn câu chữ để tránh bị trừ điểm định dạng.`;
-    }
-
-    const total30 = Number((p1Score10 + estP2Score20).toFixed(1));
-    const overall10 = Number(((total30 / 30) * 10).toFixed(1));
-    const grammarTopics = activeP1.questions
-      .map((q) => q.grammarNote.split(':')[0].trim())
-      .join(', ');
-
-    return {
-      correctCount,
-      totalQ,
-      p1Score10,
-      p1Items,
-      words,
-      estP2Score20,
-      p2InstantComment,
-      total30,
-      overall10,
-      grammarTopics
-    };
-  };
-      const isCorrect =
-        normUser.length > 0 &&
-        (normUser === normSample ||
-          normUser === normFull ||
-          normSample.includes(normUser) && normUser.length >= normSample.length * 0.85);
-
-      if (isCorrect) correctCount += 1;
-
-      return {
-        questionNumber: q.id,
-        userAnswer: userAns,
-        isCorrect,
-        score: isCorrect ? Number(ptsPerQ.toFixed(2)) : 0,
-        grammarNote: q.grammarNote,
-        sampleAnswer: q.sampleAnswer
-      };
-    });
-
-    const p1Score10 = Number((correctCount * ptsPerQ).toFixed(1));
-    const words = p2Text.trim() ? p2Text.trim().split(/\s+/).length : 0;
-
-    // Ước lượng điểm sơ bộ Part 2 theo độ dài và bố cục trước khi AI trả kết quả chi tiết
     let estP2Score20 = 0;
     let p2InstantComment = '';
     if (words === 0) {
@@ -307,14 +262,12 @@ export default function WritingExamApp() {
     setConfirmModal(false);
     setIsBlurred(false);
 
-    // 1. Tính và hiển thị ngay phiếu kết quả tức thì (0 giây)
     const instant = computeInstantEvaluation();
     setInstantReport(instant);
     setAiResult(null);
     setScreen('result');
     setIsGrading(true);
 
-    // 2. Gọi ngầm Gemini AI để bổ sung nhận xét chi tiết và lưu Google Sheets
     try {
       const res = await fetch('/api/grade-writing', {
         method: 'POST',
@@ -415,16 +368,20 @@ export default function WritingExamApp() {
   }
 
   if (screen === 'result' && instantReport) {
-    const p1Final10 = aiResult ? aiResult.part1Score : instantReport.p1Score10;
-    const p2Final20 = aiResult ? aiResult.part2Score : instantReport.estP2Score20;
-    const total30 = aiResult ? aiResult.totalScore30 : instantReport.total30;
+    const p1Final10 = aiResult ? Number(aiResult.part1Score) : instantReport.p1Score10;
+    const p2Final20 = aiResult ? Number(aiResult.part2Score) : instantReport.estP2Score20;
+    const total30 = aiResult ? Number(aiResult.totalScore30) : instantReport.total30;
     const overall10 = Number(((total30 / 30) * 10).toFixed(1));
     const ptsPerQ = (10 / instantReport.totalQ).toFixed(2).replace(/\.00$/, '');
+
+    // Đếm số câu đạt dựa trên kết quả AI (nếu có) hoặc kết quả tức thì
+    const finalCorrectCount = aiResult?.part1Details
+      ? aiResult.part1Details.filter((d) => Number(d.score) > 0).length
+      : instantReport.correctCount;
 
     return (
       <div style={{ minHeight: '100vh', background: '#f1f5f9', padding: '32px 20px', fontFamily: 'Arial, sans-serif', color: '#1e293b' }}>
         <div style={{ maxWidth: 1020, margin: '0 auto' }}>
-          {/* Header Card giống mẫu */}
           <div style={{ background: '#fff', borderRadius: 14, padding: '26px 32px', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 22 }}>
             <div>
               <span style={{ display: 'inline-block', background: '#dcfce7', color: '#15803d', fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 20, marginBottom: 10 }}>
@@ -445,7 +402,6 @@ export default function WritingExamApp() {
             </button>
           </div>
 
-          {/* 3 Thẻ điểm chính có viền màu phía trên giống mẫu */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18, marginBottom: 22 }}>
             <div style={{ background: '#fff', borderRadius: 14, padding: '22px 24px', borderTop: '4px solid #3b82f6', boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', letterSpacing: 0.5 }}>PART 1 • SENTENCE TRANSFORMATION</div>
@@ -453,7 +409,7 @@ export default function WritingExamApp() {
                 {p1Final10.toFixed(1)} <span style={{ fontSize: 16, fontWeight: 500, color: '#94a3b8' }}>/ 10</span>
               </div>
               <div style={{ fontSize: 13, color: '#64748b' }}>
-                Đúng {instantReport.correctCount}/{instantReport.totalQ} câu ({ptsPerQ} điểm/câu)
+                Đúng {finalCorrectCount}/{instantReport.totalQ} câu ({ptsPerQ} điểm/câu)
               </div>
             </div>
 
@@ -478,7 +434,6 @@ export default function WritingExamApp() {
             </div>
           </div>
 
-          {/* Khung Nhận xét chi tiết từ Gemini AI - Kỹ năng Writing giống hệt ảnh mẫu */}
           <div style={{ background: '#fff', borderRadius: 14, padding: '26px 30px', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', marginBottom: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: '#0f172a' }}>
@@ -493,7 +448,7 @@ export default function WritingExamApp() {
 
             <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.85, fontSize: 15, color: '#334155' }}>
               <li style={{ marginBottom: 10 }}>
-                <strong>Part 1 (Sentence Transformation):</strong> Hoàn thành đúng <strong>{instantReport.correctCount}/{instantReport.totalQ}</strong> câu biến đổi cấu trúc ({instantReport.grammarTopics}).
+                <strong>Part 1 (Sentence Transformation):</strong> Hoàn thành đúng <strong>{finalCorrectCount}/{instantReport.totalQ}</strong> câu biến đổi cấu trúc ({instantReport.grammarTopics}).
               </li>
               <li style={{ marginBottom: 10 }}>
                 <strong>Part 2 (Short Note 35-45 words):</strong> {instantReport.p2InstantComment}
@@ -510,24 +465,26 @@ export default function WritingExamApp() {
               )}
             </ul>
 
-            {/* Bảng đối chiếu từng câu Part 1 ngay bên dưới */}
             <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid #e2e8f0' }}>
               <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12, color: '#0f172a' }}>
                 Chi tiết bài làm Part 1 của thí sinh:
               </div>
               {instantReport.p1Items.map((item, idx) => {
                 const aiItem = aiResult?.part1Details?.[idx];
+                const finalScore = aiItem ? Number(aiItem.score) : item.score;
+                const isItemCorrect = finalScore > 0;
+
                 return (
-                  <div key={item.questionNumber} style={{ padding: '10px 14px', background: item.isCorrect ? '#f0fdf4' : '#fef2f2', borderRadius: 8, marginBottom: 8, fontSize: 14 }}>
+                  <div key={item.questionNumber} style={{ padding: '10px 14px', background: isItemCorrect ? '#f0fdf4' : '#fef2f2', borderRadius: 8, marginBottom: 8, fontSize: 14 }}>
                     <div>
                       <strong>Câu {item.questionNumber}:</strong> Bài làm: <em>"{item.userAnswer || 'Bỏ trống'}"</em> —{' '}
-                      <strong style={{ color: item.isCorrect ? '#15803d' : '#b91c1c' }}>
-                        {item.isCorrect ? `Đạt (${item.score}đ)` : 'Chưa chính xác (0đ)'}
+                      <strong style={{ color: isItemCorrect ? '#15803d' : '#b91c1c' }}>
+                        {isItemCorrect ? `Đạt (${finalScore}đ)` : 'Chưa chính xác (0đ)'}
                       </strong>
                     </div>
                     {aiItem?.feedback && <div style={{ color: '#334155', marginTop: 4 }}>Nhận xét AI: {aiItem.feedback}</div>}
                     <div style={{ color: '#1d4ed8', marginTop: 3 }}>
-                      Đáp án chuẩn: <strong>{item.sampleAnswer}</strong> <span style={{ color: '#64748b' }}>({item.grammarNote})</span>
+                      Đáp án tham khảo: <strong>{item.sampleAnswer}</strong> <span style={{ color: '#64748b' }}>({item.grammarNote})</span>
                     </div>
                   </div>
                 );
@@ -535,7 +492,6 @@ export default function WritingExamApp() {
             </div>
           </div>
 
-          {/* Nút xem đáp án & bài mẫu đầy đủ của Thầy Tuấn */}
           <div style={{ textAlign: 'center' }}>
             <button
               onClick={() => setShowSolutions(!showSolutions)}
@@ -573,7 +529,6 @@ export default function WritingExamApp() {
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', fontFamily: 'Arial, sans-serif', background: '#f4f6f9', userSelect: 'none', WebkitUserSelect: 'none', position: 'relative' }}>
-      {/* Lớp Watermark chìm định danh học viên */}
       <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 10, overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignContent: 'space-around', justifyContent: 'space-around', opacity: 0.08 }}>
         {Array.from({ length: 12 }).map((_, i) => (
           <div key={i} style={{ transform: 'rotate(-25deg)', fontSize: 18, fontWeight: 800, color: '#1a202c', padding: 30, whiteSpace: 'nowrap' }}>
@@ -582,7 +537,6 @@ export default function WritingExamApp() {
         ))}
       </div>
 
-      {/* Màn chắn đen khi phát hiện chụp màn hình hoặc chuyển tab */}
       {isBlurred && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.97)', backdropFilter: 'blur(16px)', zIndex: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', textAlign: 'center', padding: 24 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🛡️</div>
