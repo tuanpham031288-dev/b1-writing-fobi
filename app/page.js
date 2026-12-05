@@ -112,19 +112,99 @@ export default function WritingExamApp() {
       .replace(/[.,!?;:'"()]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
-
-  // Chấm điểm tức thì 0 giây ngay trên trình duyệt để không bao giờ bị trống kết quả
+// Chấm điểm tức thì 0 giây ngay trên trình duyệt (hỗ trợ nhiều đáp án ngăn cách bởi / và từ tùy chọn trong ngoặc)
   const computeInstantEvaluation = () => {
     const totalQ = activeP1.questions.length;
     const ptsPerQ = 10 / totalQ;
     let correctCount = 0;
 
+    // Hàm tách các biến thể đáp án hợp lệ từ chuỗi sampleAnswer (vd: "more than / better than" -> ["more than", "better than"])
+    const expandVariants = (raw) => {
+      const base = (raw || '').trim();
+      // Tách theo dấu /
+      const slashParts = base.split('/').map((s) => s.trim()).filter(Boolean);
+      const results = new Set();
+
+      slashParts.forEach((part) => {
+        // Phương án 1: Giữ nội dung trong ngoặc đơn (bỏ dấu ngoặc)
+        const withOptional = normalizeSentence(part.replace(/[()]/g, ''));
+        // Phương án 2: Bỏ hẳn cụm trong ngoặc đơn
+        const withoutOptional = normalizeSentence(part.replace(/\([^)]*\)/g, ''));
+        if (withOptional) results.add(withOptional);
+        if (withoutOptional) results.add(withoutOptional);
+      });
+
+      return Array.from(results);
+    };
+
     const p1Items = activeP1.questions.map((q, idx) => {
       const userAns = (p1Ans[idx] || '').trim();
       const normUser = normalizeSentence(userAns);
-      const normSample = normalizeSentence(q.sampleAnswer);
-      const normFull = normalizeSentence(`${q.prefix} ${q.sampleAnswer} ${q.suffix}`);
+      const normPrefix = normalizeSentence(q.prefix);
+      const normSuffix = normalizeSentence(q.suffix);
 
+      const acceptableAnswers = new Set();
+      expandVariants(q.sampleAnswer).forEach((variant) => {
+        // 1. Chỉ phần điền vào chỗ trống
+        acceptableAnswers.add(variant);
+        // 2. Học viên gõ cả câu hoàn chỉnh (prefix + variant + suffix)
+        acceptableAnswers.add(normalizeSentence(`${normPrefix} ${variant} ${normSuffix}`));
+        // 3. Học viên gõ kèm prefix hoặc kèm suffix
+        if (normPrefix) acceptableAnswers.add(normalizeSentence(`${normPrefix} ${variant}`));
+        if (normSuffix) acceptableAnswers.add(normalizeSentence(`${variant} ${normSuffix}`));
+      });
+
+      const isCorrect = normUser.length > 0 && acceptableAnswers.has(normUser);
+      if (isCorrect) correctCount += 1;
+
+      return {
+        questionNumber: q.id,
+        userAnswer: userAns,
+        isCorrect,
+        score: isCorrect ? Number(ptsPerQ.toFixed(2)) : 0,
+        grammarNote: q.grammarNote,
+        sampleAnswer: q.sampleAnswer
+      };
+    });
+
+    const p1Score10 = Number((correctCount * ptsPerQ).toFixed(1));
+    const words = p2Text.trim() ? p2Text.trim().split(/\s+/).length : 0;
+
+    let estP2Score20 = 0;
+    let p2InstantComment = '';
+    if (words === 0) {
+      estP2Score20 = 0;
+      p2InstantComment = 'Bài viết đạt 0 từ. Cần kiểm soát độ dài nằm gọn trong khoảng 35–45 từ để không bị trừ điểm định dạng.';
+    } else if (words < 30) {
+      estP2Score20 = 8;
+      p2InstantComment = `Bài viết đạt ${words} từ (thiếu so với mốc tối thiểu 35 từ). Cần bổ sung thêm ý để đạt chuẩn 35–45 từ.`;
+    } else if (words <= 50) {
+      estP2Score20 = 16;
+      p2InstantComment = `Bài viết đạt ${words} từ — kiểm soát độ dài rất tốt trong vùng chuẩn 35–45 từ.`;
+    } else {
+      estP2Score20 = 13;
+      p2InstantComment = `Bài viết đạt ${words} từ (vượt quá giới hạn 45 từ). Cần rút gọn câu chữ để tránh bị trừ điểm định dạng.`;
+    }
+
+    const total30 = Number((p1Score10 + estP2Score20).toFixed(1));
+    const overall10 = Number(((total30 / 30) * 10).toFixed(1));
+    const grammarTopics = activeP1.questions
+      .map((q) => q.grammarNote.split(':')[0].trim())
+      .join(', ');
+
+    return {
+      correctCount,
+      totalQ,
+      p1Score10,
+      p1Items,
+      words,
+      estP2Score20,
+      p2InstantComment,
+      total30,
+      overall10,
+      grammarTopics
+    };
+  };
       const isCorrect =
         normUser.length > 0 &&
         (normUser === normSample ||
