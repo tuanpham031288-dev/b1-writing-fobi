@@ -414,7 +414,7 @@ function formatMMSS(sec) {
 }
 
 export default function FobiB1ExamPage() {
-  const [accounts, setAccounts] = useState(STUDENT_ACCOUNTS);
+  const [accounts] = useState(STUDENT_ACCOUNTS);
   const [currentUser, setCurrentUser] = useState(null);
   const [examNumber, setExamNumber] = useState('01');
   const [usernameInput, setUsernameInput] = useState('HN0509190001');
@@ -445,19 +445,6 @@ export default function FobiB1ExamPage() {
   const [webcamStream, setWebcamStream] = useState(null);
   const [mediaNote, setMediaNote] = useState('');
   const [micTesting, setMicTesting] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const raw = window.localStorage.getItem('fobi_b1_accounts_v2');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) setAccounts(parsed);
-      }
-    } catch {
-      // Bỏ qua nếu localStorage không khả dụng
-    }
-  }, []);
 
   const stopCamera = () => {
     if (webcamStream) {
@@ -741,16 +728,50 @@ export default function FobiB1ExamPage() {
     }
   };
 
+  const bgGradient = 'linear-gradient(135deg, #1d64a6 0%, #3a4f9f 50%, #5b3b8c 100%)';
+
   if (!currentUser || screen === 'login') {
     return (
-      <section className="min-h-screen w-full bg-gradient-to-br from-[#1d64a6] via-[#3a4f9f] to-[#5b3b8c] flex flex-col justify-between p-6 sm:p-10 text-white font-sans">
-        <div className="w-full flex justify-end">
-          <div className="bg-white/15 border border-white/25 rounded-lg px-3.5 py-2 flex items-center gap-2 text-xs">
-            <span className="text-blue-100">Chế độ luyện tập Vercel:</span>
+      <section
+        style={{
+          minHeight: '100vh',
+          width: '100%',
+          background: bgGradient,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '28px 36px',
+          boxSizing: 'border-box',
+          color: '#ffffff',
+          fontFamily: 'system-ui, -apple-system, sans-serif',
+        }}
+      >
+        <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
+          <div
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.16)',
+              border: '1px solid rgba(255,255,255,0.28)',
+              borderRadius: '8px',
+              padding: '8px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '12px',
+            }}
+          >
+            <span style={{ color: '#dbeafe' }}>Chế độ luyện tập Vercel:</span>
             <select
               value={examNumber}
               onChange={(e) => setExamNumber(e.target.value)}
-              className="bg-slate-900/80 text-amber-300 font-bold px-2 py-1 rounded border border-white/20 outline-none cursor-pointer"
+              style={{
+                backgroundColor: '#0f172a',
+                color: '#fcd34d',
+                fontWeight: 700,
+                padding: '4px 8px',
+                borderRadius: '4px',
+                border: '1px solid rgba(255,255,255,0.25)',
+                cursor: 'pointer',
+              }}
             >
               <option value="01">Đề luyện tập số 01 (TEST 1 Chuẩn)</option>
               <option value="02">Đề luyện tập số 02</option>
@@ -759,25 +780,63 @@ export default function FobiB1ExamPage() {
           </div>
         </div>
 
-        <div className="max-w-4xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-10 py-8">
-          <div className="flex flex-col items-center text-center">
-            <svg viewBox="0 0 120 80" className="w-24 h-16 mb-2">
+        <div
+          style={{
+            maxWidth: '900px',
+            width: '100%',
+            margin: '0 auto',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '48px',
+            padding: '24px 0',
+          }}
+        >
+          <div style={{ flex: '1 1 280px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <svg viewBox="0 0 120 80" style={{ width: '96px', height: '64px', marginBottom: '8px' }}>
               <polygon points="60,8 78,24 60,40 42,24" fill="#ffffff" />
               <polygon points="39,28 57,44 39,60 21,44" fill="#ffffff" opacity="0.9" />
               <polygon points="81,28 99,44 81,60 63,44" fill="#ffffff" opacity="0.9" />
             </svg>
-            <div className="text-3xl font-light tracking-widest text-white">FOBI</div>
-            <div className="text-xl font-light text-blue-100 mt-0.5">Language Testing System</div>
+            <div style={{ fontSize: '32px', fontWeight: 300, letterSpacing: '6px', color: '#ffffff' }}>FOBI</div>
+            <div style={{ fontSize: '20px', fontWeight: 300, color: '#dbeafe', marginTop: '4px' }}>
+              Language Testing System
+            </div>
           </div>
 
-          <form onSubmit={handleLogin} className="bg-[#2c3e75]/80 p-8 rounded-md border border-white/15 space-y-5 shadow-xl">
+          <form
+            onSubmit={handleLogin}
+            style={{
+              flex: '1 1 320px',
+              maxWidth: '400px',
+              backgroundColor: 'rgba(44, 62, 117, 0.85)',
+              padding: '32px',
+              borderRadius: '8px',
+              border: '1px solid rgba(255,255,255,0.2)',
+              boxShadow: '0 20px 35px rgba(0,0,0,0.25)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '20px',
+            }}
+          >
             <input
               type="text"
               value={usernameInput}
               onChange={(e) => setUsernameInput(e.target.value)}
               placeholder="Nhập tài khoản"
               required
-              className="w-full bg-transparent border-b border-blue-200/60 focus:border-emerald-400 py-2.5 text-white placeholder-blue-200/75 text-sm outline-none"
+              style={{
+                width: '100%',
+                background: 'transparent',
+                border: 'none',
+                borderBottom: '1px solid rgba(191,219,254,0.7)',
+                padding: '10px 4px',
+                color: '#ffffff',
+                fontSize: '14px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
             />
             <input
               type="password"
@@ -785,21 +844,56 @@ export default function FobiB1ExamPage() {
               onChange={(e) => setPasswordInput(e.target.value)}
               placeholder="Nhập mật khẩu"
               required
-              className="w-full bg-transparent border-b border-blue-200/60 focus:border-emerald-400 py-2.5 text-white placeholder-blue-200/75 text-sm outline-none"
+              style={{
+                width: '100%',
+                background: 'transparent',
+                border: 'none',
+                borderBottom: '1px solid rgba(191,219,254,0.7)',
+                padding: '10px 4px',
+                color: '#ffffff',
+                fontSize: '14px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
             />
             {loginError && (
-              <div className="bg-rose-600/90 text-white text-xs px-3 py-2 rounded">{loginError}</div>
+              <div style={{ backgroundColor: '#e11d48', color: '#ffffff', fontSize: '12px', padding: '8px 12px', borderRadius: '4px' }}>
+                {loginError}
+              </div>
             )}
             <button
               type="submit"
-              className="w-full bg-[#10b981] hover:bg-[#059669] text-white font-semibold py-2.5 rounded-full text-sm cursor-pointer transition"
+              style={{
+                width: '100%',
+                backgroundColor: '#10b981',
+                color: '#ffffff',
+                fontWeight: 700,
+                padding: '12px',
+                border: 'none',
+                borderRadius: '999px',
+                fontSize: '14px',
+                cursor: 'pointer',
+                letterSpacing: '0.5px',
+              }}
             >
               ĐĂNG NHẬP
             </button>
           </form>
         </div>
 
-        <div className="max-w-5xl w-full mx-auto border-t border-white/25 pt-3 flex justify-between text-xs text-blue-100/80">
+        <div
+          style={{
+            maxWidth: '960px',
+            width: '100%',
+            margin: '0 auto',
+            borderTop: '1px solid rgba(255,255,255,0.25)',
+            paddingTop: '12px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '12px',
+            color: 'rgba(219,234,254,0.85)',
+          }}
+        >
           <span>Copyright FOBI, All rights reserved</span>
           <span>© 2014 - 2026 • Luyện thi B1 NNKC</span>
         </div>
@@ -809,27 +903,72 @@ export default function FobiB1ExamPage() {
 
   if (screen === 'pretest') {
     return (
-      <section className="min-h-screen w-full bg-gradient-to-br from-[#1d64a6] via-[#3a4f9f] to-[#5b3b8c] p-6 sm:p-10 text-white font-sans flex items-center">
-        <div className="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 flex flex-col items-center lg:items-start space-y-4">
-            <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-white/50 bg-slate-800 flex items-center justify-center">
-              <video ref={videoRef} autoPlay playsInline muted className={`w-full h-full object-cover ${webcamStream ? 'block' : 'hidden'}`} />
-              {!webcamStream && <span className="text-lg font-bold text-sky-200">{currentUser.sbd}</span>}
-            </div>
-            <button
-              type="button"
-              onClick={handleToggleCamera}
-              className="bg-[#10b981] hover:bg-[#059669] text-white text-xs font-semibold px-4 py-1.5 rounded cursor-pointer"
+      <section
+        style={{
+          minHeight: '100vh',
+          width: '100%',
+          background: bgGradient,
+          padding: '32px',
+          boxSizing: 'border-box',
+          color: '#ffffff',
+          fontFamily: 'system-ui, -apple-system, sans-serif',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '960px',
+            width: '100%',
+            margin: '0 auto',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '32px',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ flex: '1 1 280px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div
+              style={{
+                width: '112px',
+                height: '112px',
+                borderRadius: '50%',
+                overflow: 'hidden',
+                border: '2px solid rgba(255,255,255,0.6)',
+                backgroundColor: '#1e293b',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
             >
-              {webcamStream ? 'TẮT CAMERA' : 'BẬT CAMERA'}
-            </button>
-            <div className="text-sm space-y-1">
+              <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover', display: webcamStream ? 'block' : 'none' }} />
+              {!webcamStream && <span style={{ fontSize: '18px', fontWeight: 700, color: '#bae6fd' }}>{currentUser.sbd}</span>}
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={handleToggleCamera}
+                style={{
+                  backgroundColor: '#10b981',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '7px 14px',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                }}
+              >
+                {webcamStream ? 'TẮT CAMERA' : 'BẬT CAMERA'}
+              </button>
+            </div>
+            <div style={{ fontSize: '14px', lineHeight: 1.7 }}>
               <div>Họ tên: <strong>{currentUser.fullName}</strong></div>
               <div>Tài khoản: <strong>{currentUser.username}</strong></div>
               <div>SBD: <strong>{currentUser.sbd}</strong></div>
             </div>
-            {mediaNote && <div className="text-xs text-amber-200">{mediaNote}</div>}
-            <div className="flex gap-3 pt-2">
+            {mediaNote && <div style={{ fontSize: '12px', color: '#fde68a' }}>{mediaNote}</div>}
+            <div style={{ display: 'flex', gap: '12px', paddingTop: '8px' }}>
               <button
                 type="button"
                 onClick={() => {
@@ -837,7 +976,16 @@ export default function FobiB1ExamPage() {
                   setCurrentUser(null);
                   setScreen('login');
                 }}
-                className="border border-amber-400 text-amber-300 text-xs font-semibold px-5 py-2 rounded-full cursor-pointer"
+                style={{
+                  background: 'transparent',
+                  border: '1px solid #fbbf24',
+                  color: '#fcd34d',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '9px 20px',
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                }}
               >
                 ĐĂNG XUẤT
               </button>
@@ -850,31 +998,59 @@ export default function FobiB1ExamPage() {
                   setCurrentPart(1);
                   setScreen('exam');
                 }}
-                className="bg-[#0ea5e9] hover:bg-[#0284c7] text-white text-xs font-semibold px-6 py-2 rounded-full cursor-pointer"
+                style={{
+                  backgroundColor: '#0ea5e9',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '9px 24px',
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                }}
               >
                 BẮT ĐẦU THI
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white/10 border border-white/15 rounded-lg p-6 space-y-4 text-xs sm:text-sm">
-            <h3 className="font-bold underline text-amber-300">1. CẤU TRÚC BÀI THI (TEST 1)</h3>
-            <ul className="space-y-1 list-disc pl-5">
+          <div
+            style={{
+              flex: '1 1 420px',
+              backgroundColor: 'rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.2)',
+              borderRadius: '8px',
+              padding: '24px',
+              fontSize: '13px',
+              lineHeight: 1.7,
+            }}
+          >
+            <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>1. CẤU TRÚC BÀI THI (TEST 1)</h3>
+            <ul style={{ margin: '0 0 16px 0', paddingLeft: '20px' }}>
               <li><strong>Listening (25&apos;):</strong> 3 parts - 20 câu (mỗi Part nghe 1 lần)</li>
               <li><strong>Reading (45&apos;):</strong> 3 parts - 20 câu (đánh số 1 - 20)</li>
               <li><strong>Writing (30&apos;):</strong> Part 1 (5 câu) + Part 2 (Note/Email 35 - 45 từ)</li>
               <li><strong>Speaking (15&apos;):</strong> Part 1 (4 câu + 10s chờ) + Part 2 (60s tai nghe &amp; chuẩn bị + nói)</li>
             </ul>
-            <h3 className="font-bold underline text-amber-300 pt-2">2. KIỂM TRA MICRO</h3>
-            <div className="flex items-center gap-3">
+            <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>2. KIỂM TRA MICRO</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <button
                 type="button"
                 onClick={() => setMicTesting((m) => !m)}
-                className="bg-[#f59e0b] hover:bg-[#d97706] text-white text-xs font-semibold px-4 py-1.5 rounded-full cursor-pointer"
+                style={{
+                  backgroundColor: '#f59e0b',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '7px 16px',
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                }}
               >
                 {micTesting ? 'Dừng kiểm tra' : 'Thu âm thử'}
               </button>
-              <span className="text-xs text-blue-100">
+              <span style={{ fontSize: '12px', color: '#dbeafe' }}>
                 {micTesting ? 'Đang kiểm tra mức tín hiệu micro...' : 'Nhấn nút để kiểm tra micro trước khi vào phòng thi.'}
               </span>
             </div>
@@ -885,13 +1061,19 @@ export default function FobiB1ExamPage() {
   }
 
   if (screen === 'result' && resultData) {
+    const cards = [
+      { label: 'LISTENING', score: resultData.listeningScore, sub: `Đúng ${resultData.lCorrect}/${resultData.lTotal} câu`, color: '#2563eb' },
+      { label: 'READING', score: resultData.readingScore, sub: `Đúng ${resultData.rCorrect}/${resultData.rTotal} câu`, color: '#4f46e5' },
+      { label: 'WRITING', score: resultData.writingScore, sub: `Part 1: ${resultData.w1Correct}/5 • Part 2: ${resultData.words} từ`, color: '#d97706' },
+      { label: 'SPEAKING', score: resultData.speakingScore, sub: 'Đã hoàn thành phần nói', color: '#059669' },
+    ];
     return (
-      <section className="min-h-screen w-full bg-slate-100 p-6 sm:p-10 font-sans">
-        <div className="max-w-5xl mx-auto space-y-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-6 flex items-center justify-between">
+      <section style={{ minHeight: '100vh', width: '100%', backgroundColor: '#f1f5f9', padding: '32px', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+        <div style={{ maxWidth: '960px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h1 className="text-xl font-extrabold text-slate-900">Kết Quả Bài Thi — Đề số {examNumber}</h1>
-              <p className="text-xs text-slate-500 mt-1">Thí sinh: <strong>{currentUser.fullName}</strong> ({currentUser.sbd})</p>
+              <h1 style={{ margin: 0, fontSize: '20px', color: '#0f172a' }}>Kết Quả Bài Thi — Đề số {examNumber}</h1>
+              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>Thí sinh: <strong>{currentUser.fullName}</strong> ({currentUser.sbd})</p>
             </div>
             <button
               type="button"
@@ -901,33 +1083,20 @@ export default function FobiB1ExamPage() {
                 setResultData(null);
                 setScreen('login');
               }}
-              className="bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer"
+              style={{ backgroundColor: '#1e293b', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '10px 16px', borderRadius: '6px', cursor: 'pointer' }}
             >
               Làm lại từ đầu
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl p-5 border-t-4 border-blue-500">
-              <div className="text-xs font-bold text-slate-500">LISTENING</div>
-              <div className="text-3xl font-extrabold text-blue-700 mt-2">{resultData.listeningScore}/10</div>
-              <div className="text-xs text-slate-600 mt-1">Đúng {resultData.lCorrect}/{resultData.lTotal} câu</div>
-            </div>
-            <div className="bg-white rounded-xl p-5 border-t-4 border-indigo-500">
-              <div className="text-xs font-bold text-slate-500">READING</div>
-              <div className="text-3xl font-extrabold text-indigo-700 mt-2">{resultData.readingScore}/10</div>
-              <div className="text-xs text-slate-600 mt-1">Đúng {resultData.rCorrect}/{resultData.rTotal} câu</div>
-            </div>
-            <div className="bg-white rounded-xl p-5 border-t-4 border-amber-500">
-              <div className="text-xs font-bold text-slate-500">WRITING</div>
-              <div className="text-3xl font-extrabold text-amber-700 mt-2">{resultData.writingScore}/10</div>
-              <div className="text-xs text-slate-600 mt-1">Part 1: {resultData.w1Correct}/5 • Part 2: {resultData.words} từ</div>
-            </div>
-            <div className="bg-white rounded-xl p-5 border-t-4 border-emerald-500">
-              <div className="text-xs font-bold text-slate-500">SPEAKING</div>
-              <div className="text-3xl font-extrabold text-emerald-700 mt-2">{resultData.speakingScore}/10</div>
-              <div className="text-xs text-slate-600 mt-1">Đã hoàn thành phần nói</div>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+            {cards.map((c) => (
+              <div key={c.label} style={{ backgroundColor: '#ffffff', borderRadius: '10px', padding: '20px', borderTop: `4px solid ${c.color}`, boxShadow: '0 2px 6px rgba(0,0,0,0.05)' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>{c.label}</div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: c.color, margin: '8px 0 4px 0' }}>{c.score}/10</div>
+                <div style={{ fontSize: '12px', color: '#475569' }}>{c.sub}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -938,90 +1107,111 @@ export default function FobiB1ExamPage() {
   const w1Stats = getPartStats('writing', 1);
 
   return (
-    <section className="h-screen w-full flex flex-col bg-white overflow-hidden font-sans select-none">
-      <header className="h-11 bg-[#e5e7eb] border-b border-slate-300 px-3 sm:px-5 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="text-xs sm:text-sm font-bold text-slate-800">{currentUser.fullName}</span>
-          <span className="text-[11px] bg-slate-200 text-slate-700 font-semibold px-2 py-0.5 rounded border border-slate-300">
+    <section style={{ height: '100vh', width: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', overflow: 'hidden', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+      <header style={{ height: '46px', backgroundColor: '#e5e7eb', borderBottom: '1px solid #cbd5e1', padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>{currentUser.fullName}</span>
+          <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', color: '#334155', fontWeight: 600, padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
             Đề {examNumber} (TEST 1)
           </span>
         </div>
 
         <div
-          style={{ clipPath: 'polygon(0 0, 100% 0, 96% 100%, 4% 100%)' }}
-          className="bg-gradient-to-b from-[#4fa3e3] to-[#2d87cc] text-white px-8 sm:px-14 h-9 flex items-center justify-center"
+          style={{
+            clipPath: 'polygon(0 0, 100% 0, 96% 100%, 4% 100%)',
+            background: 'linear-gradient(180deg, #4fa3e3 0%, #2d87cc 100%)',
+            color: '#ffffff',
+            padding: '0 36px',
+            height: '36px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
-          <span className="text-base sm:text-lg font-extrabold tracking-wider font-mono">
+          <span style={{ fontSize: '17px', fontWeight: 800, letterSpacing: '1px', fontFamily: 'monospace' }}>
             {formatMMSS(skillRemainingSec[currentSkill])}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {currentSkill === 'speaking' ? (
             <button
               type="button"
               onClick={computeAndOpenResult}
-              className="bg-[#e66775] hover:bg-[#d65261] text-white font-semibold text-xs px-4 py-1.5 rounded-full cursor-pointer"
+              style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer' }}
             >
               KẾT THÚC BÀI THI
             </button>
           ) : currentSkill === 'writing' && currentPart === 2 ? null : currentSkill === 'writing' && currentPart === 1 ? (
-            <span className="text-xs sm:text-sm font-bold text-slate-700">
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
               ĐÃ ĐIỀN: <strong>{w1Stats.answered}/{w1Stats.total}</strong> CÂU
             </span>
           ) : (
-            <span className="text-xs sm:text-sm font-bold text-slate-700">
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
               ĐÃ CHỌN: <strong>{skillStats.answered}/{skillStats.total}</strong> CÂU
             </span>
           )}
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto bg-[#f8fafc] p-4 sm:p-6">
+      <main style={{ flex: 1, overflowY: 'auto', backgroundColor: '#f8fafc', padding: '20px' }}>
         {currentSkill === 'listening' && (() => {
           const partData = EXAM_DATA.listening.parts[currentPart];
           const playedOnce = Boolean(audioPlayedParts[currentPart]);
           return (
-            <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded p-4 sm:p-6">
-              <div className="text-xs font-extrabold text-blue-800 uppercase mb-1">{partData.title}</div>
-              <p className="text-xs sm:text-sm font-bold text-slate-800 mb-3">{partData.instruction}</p>
+            <div style={{ maxWidth: '920px', margin: '0 auto', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '20px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: '#1e40af', textTransform: 'uppercase', marginBottom: '4px' }}>{partData.title}</div>
+              <p style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b', margin: '0 0 12px 0' }}>{partData.instruction}</p>
 
-              <div className="bg-[#231f20] text-white h-10 px-3 flex items-center justify-between rounded-xs mb-6 text-xs">
+              <div style={{ backgroundColor: '#231f20', color: '#ffffff', height: '40px', padding: '0 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: '4px', marginBottom: '20px', fontSize: '12px' }}>
                 <button
                   type="button"
                   disabled={playedOnce}
                   onClick={() => setAudioPlayedParts((p) => ({ ...p, [currentPart]: true }))}
-                  className="bg-sky-500 disabled:bg-slate-600 disabled:opacity-60 text-white font-bold px-3 py-1 rounded cursor-pointer disabled:cursor-not-allowed"
+                  style={{
+                    backgroundColor: playedOnce ? '#475569' : '#0ea5e9',
+                    color: '#ffffff',
+                    border: 'none',
+                    fontWeight: 700,
+                    padding: '5px 12px',
+                    borderRadius: '4px',
+                    cursor: playedOnce ? 'not-allowed' : 'pointer',
+                  }}
                 >
                   {playedOnce ? 'Đã phát (1 lần)' : '▶ Phát Audio'}
                 </button>
-                <span className="text-amber-300">Audio chỉ phát 1 lần cho mỗi Part</span>
+                <span style={{ color: '#fcd34d' }}>Audio chỉ phát 1 lần cho mỗi Part</span>
               </div>
 
               {partData.questions.map((q) => {
                 const selected = answers[q.id] || '';
                 if (q.options) {
                   return (
-                    <div key={q.id} className="mb-6 pb-5 border-b border-slate-200 last:border-none">
-                      <div className="font-bold text-slate-900 text-sm mb-3">{q.number}. {q.text}</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div key={q.id} style={{ marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid #e2e8f0' }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '10px' }}>{q.number}. {q.text}</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
                         {q.options.map((opt) => {
                           const active = selected === opt;
                           return (
                             <div
                               key={opt}
                               onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
-                              className={`border-2 rounded p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition ${
-                                active ? 'border-orange-500 bg-orange-50/40' : 'border-slate-300 bg-white hover:border-slate-400'
-                              }`}
+                              style={{
+                                border: active ? '2px solid #f97316' : '2px solid #cbd5e1',
+                                backgroundColor: active ? '#fff7ed' : '#ffffff',
+                                borderRadius: '6px',
+                                padding: '12px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                gap: '8px',
+                                cursor: 'pointer',
+                              }}
                             >
-                              <div className="w-full h-20 bg-slate-100 border border-slate-200 rounded flex items-center justify-center text-slate-600 font-bold text-sm">
+                              <div style={{ width: '100%', height: '72px', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', fontWeight: 700, fontSize: '13px' }}>
                                 Tranh {opt}
                               </div>
-                              <label
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex items-center gap-2 text-sm font-bold text-slate-800 cursor-pointer"
-                              >
+                              <label onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
                                 <span>{opt}</span>
                                 <input
                                   type="radio"
@@ -1029,7 +1219,6 @@ export default function FobiB1ExamPage() {
                                   value={opt}
                                   checked={active}
                                   onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
-                                  className="w-4 h-4 accent-[#ea580c] cursor-pointer"
                                 />
                               </label>
                             </div>
@@ -1041,20 +1230,19 @@ export default function FobiB1ExamPage() {
                 }
 
                 return (
-                  <div key={q.id} className="mb-5 pb-4 border-b border-slate-200 last:border-none">
-                    <div className="font-bold text-slate-900 text-sm mb-2">{q.number}. {q.text}</div>
-                    <div className="space-y-1.5 pl-3">
+                  <div key={q.id} style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
+                    <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '8px' }}>{q.number}. {q.text}</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingLeft: '12px' }}>
                       {q.textOptions.map((opt) => (
-                        <label key={opt.key} className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                        <label key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#334155', cursor: 'pointer' }}>
                           <input
                             type="radio"
                             name={q.id}
                             value={opt.key}
                             checked={selected === opt.key}
                             onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
-                            className="w-4 h-4 accent-[#ea580c] cursor-pointer"
                           />
-                          <span className="font-bold">{opt.key}.</span>
+                          <strong>{opt.key}.</strong>
                           <span>{opt.text}</span>
                         </label>
                       ))}
@@ -1069,43 +1257,42 @@ export default function FobiB1ExamPage() {
         {currentSkill === 'reading' && (() => {
           const partData = EXAM_DATA.reading.parts[currentPart];
           return (
-            <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded p-4 sm:p-6">
-              <h2 className="text-base font-bold text-blue-800 mb-1">{partData.title}</h2>
-              <p className="text-xs sm:text-sm text-slate-600 mb-4">{partData.instruction}</p>
+            <div style={{ maxWidth: '920px', margin: '0 auto', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '20px' }}>
+              <h2 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#1e40af' }}>{partData.title}</h2>
+              <p style={{ margin: '0 0 16px 0', fontSize: '13px', color: '#475569' }}>{partData.instruction}</p>
 
               {partData.passage && (
-                <div className="bg-slate-50 border border-slate-300 rounded p-4 text-sm text-slate-800 leading-relaxed mb-6 space-y-2">
+                <div style={{ backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '16px', fontSize: '14px', color: '#1e293b', lineHeight: 1.65, marginBottom: '20px' }}>
                   {partData.passageTitle && (
-                    <div className="text-center font-extrabold text-base text-slate-950">{partData.passageTitle}</div>
+                    <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '16px', color: '#020617', marginBottom: '8px' }}>{partData.passageTitle}</div>
                   )}
-                  <div className="whitespace-pre-line">{partData.passage}</div>
+                  <div style={{ whiteSpace: 'pre-line' }}>{partData.passage}</div>
                 </div>
               )}
 
               {partData.questions.map((q) => {
                 const selected = answers[q.id] || '';
                 return (
-                  <div key={q.id} className="mb-5 pb-4 border-b border-slate-200 last:border-none">
+                  <div key={q.id} style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
                     {q.noticeBox && (
-                      <div className="max-w-md bg-amber-50/70 border-2 border-slate-700 p-3 mb-2.5 font-mono text-xs whitespace-pre-line text-slate-900">
+                      <div style={{ maxWidth: '420px', backgroundColor: '#fffbeb', border: '2px solid #334155', padding: '12px', marginBottom: '10px', fontFamily: 'monospace', fontSize: '12px', whiteSpace: 'pre-line', color: '#0f172a' }}>
                         {q.noticeBox}
                       </div>
                     )}
-                    <div className="font-bold text-slate-900 text-sm mb-2">
+                    <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '8px' }}>
                       {q.number}. {q.text}
                     </div>
-                    <div className="space-y-1.5 pl-3">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingLeft: '12px' }}>
                       {q.textOptions.map((opt) => (
-                        <label key={opt.key} className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                        <label key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#334155', cursor: 'pointer' }}>
                           <input
                             type="radio"
                             name={q.id}
                             value={opt.key}
                             checked={selected === opt.key}
                             onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
-                            className="w-4 h-4 accent-[#ea580c] cursor-pointer"
                           />
-                          <span className="font-bold">{opt.key}.</span>
+                          <strong>{opt.key}.</strong>
                           <span>{opt.text}</span>
                         </label>
                       ))}
@@ -1118,19 +1305,19 @@ export default function FobiB1ExamPage() {
         })()}
 
         {currentSkill === 'writing' && currentPart === 1 && (
-          <div className="max-w-4xl mx-auto bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
-            <h2 className="text-base font-bold text-blue-800">{EXAM_DATA.writing.parts[1].title}</h2>
-            <p className="text-xs sm:text-sm text-slate-600">{EXAM_DATA.writing.parts[1].instruction}</p>
+          <div style={{ maxWidth: '840px', margin: '0 auto', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', color: '#1e40af' }}>{EXAM_DATA.writing.parts[1].title}</h2>
+            <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{EXAM_DATA.writing.parts[1].instruction}</p>
             {EXAM_DATA.writing.parts[1].items.map((item) => (
-              <div key={item.id} className="p-4 bg-slate-50 border border-slate-200 rounded space-y-2">
-                <div className="text-sm font-semibold text-slate-900">{item.first}</div>
-                <div className="flex flex-wrap items-center gap-2 text-sm text-slate-800">
+              <div key={item.id} style={{ padding: '14px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>{item.first}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#1e293b' }}>
                   <span>→ {item.prefix}</span>
                   <input
                     type="text"
                     value={answers[item.id] || ''}
                     onChange={(e) => setAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                    className="border-b-2 border-slate-400 focus:border-orange-600 bg-white px-2.5 py-1 text-sm outline-none flex-1 min-w-[200px] max-w-md select-text"
+                    style={{ border: 'none', borderBottom: '2px solid #94a3b8', backgroundColor: '#ffffff', padding: '4px 10px', fontSize: '14px', outline: 'none', flex: '1 1 200px', maxWidth: '340px' }}
                   />
                   <span>{item.suffix}</span>
                 </div>
@@ -1144,20 +1331,26 @@ export default function FobiB1ExamPage() {
           const wc = countWords(text);
           const valid = wc >= 35 && wc <= 45;
           return (
-            <div className="max-w-4xl mx-auto bg-white border border-slate-200 rounded p-4 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-bold text-blue-800">{EXAM_DATA.writing.parts[2].title}</h2>
+            <div style={{ maxWidth: '840px', margin: '0 auto', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                <h2 style={{ margin: 0, fontSize: '16px', color: '#1e40af' }}>{EXAM_DATA.writing.parts[2].title}</h2>
                 <span
-                  className={`text-xs font-bold px-3.5 py-1.5 rounded-full border ${
-                    valid ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300'
-                  }`}
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    padding: '5px 12px',
+                    borderRadius: '999px',
+                    backgroundColor: valid ? '#d1fae5' : '#fef3c7',
+                    color: valid ? '#065f46' : '#92400e',
+                    border: valid ? '1px solid #6ee7b7' : '1px solid #fcd34d',
+                  }}
                 >
                   Số từ: {wc} từ (35 - 45 words)
                 </span>
               </div>
-              <div className="bg-blue-50/70 border-l-4 border-blue-600 p-4 rounded-r text-sm text-slate-800 space-y-1.5">
-                <div className="font-bold text-blue-950">{EXAM_DATA.writing.parts[2].promptTitle}</div>
-                <ul className="list-disc pl-5 space-y-1">
+              <div style={{ backgroundColor: '#eff6ff', borderLeft: '4px solid #2563eb', padding: '14px', borderRadius: '0 6px 6px 0', fontSize: '14px', color: '#1e293b' }}>
+                <div style={{ fontWeight: 700, color: '#172554', marginBottom: '6px' }}>{EXAM_DATA.writing.parts[2].promptTitle}</div>
+                <ul style={{ margin: 0, paddingLeft: '20px' }}>
                   {EXAM_DATA.writing.parts[2].promptBullets.map((b, i) => (
                     <li key={i}>{b}</li>
                   ))}
@@ -1167,53 +1360,53 @@ export default function FobiB1ExamPage() {
                 rows={8}
                 value={text}
                 onChange={(e) => setAnswers((prev) => ({ ...prev, W2_NOTE: e.target.value }))}
-                className="w-full border border-slate-300 focus:border-blue-600 rounded p-3.5 text-sm text-slate-900 outline-none select-text"
+                style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px', fontSize: '14px', color: '#0f172a', outline: 'none' }}
               />
             </div>
           );
         })()}
 
         {currentSkill === 'speaking' && (
-          <div className="max-w-4xl mx-auto h-full flex flex-col justify-center">
+          <div style={{ maxWidth: '840px', margin: '0 auto', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             {speakingPhase === 'notice' && (
-              <div className="bg-white border border-slate-200 rounded-lg p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                <div className="md:col-span-5 flex flex-col items-center text-center border-b md:border-b-0 md:border-r border-slate-200 pb-6 md:pb-0 md:pr-6">
-                  <div className="text-5xl mb-3">🎧</div>
-                  <div className="font-extrabold text-sm text-slate-800 uppercase">BẠN ĐEO TAI NGHE ĐỂ LÀM BÀI THI NÓI</div>
-                  <div className="text-4xl font-extrabold text-red-600 mt-4">{speakingSec}s</div>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '32px', display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'center' }}>
+                <div style={{ flex: '1 1 240px', textAlign: 'center', borderRight: '1px solid #e2e8f0', paddingRight: '20px' }}>
+                  <div style={{ fontSize: '44px', marginBottom: '10px' }}>🎧</div>
+                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#1e293b' }}>BẠN ĐEO TAI NGHE ĐỂ LÀM BÀI THI NÓI</div>
+                  <div style={{ fontSize: '34px', fontWeight: 800, color: '#dc2626', marginTop: '12px' }}>{speakingSec}s</div>
                   <button
                     type="button"
                     onClick={advanceSpeaking}
-                    className="mt-4 text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3.5 py-1.5 rounded cursor-pointer"
+                    style={{ marginTop: '12px', fontSize: '12px', backgroundColor: '#e2e8f0', border: 'none', color: '#1e293b', fontWeight: 700, padding: '6px 14px', borderRadius: '4px', cursor: 'pointer' }}
                   >
                     Bỏ qua chờ »
                   </button>
                 </div>
-                <div className="md:col-span-7 space-y-2.5 text-xs sm:text-sm text-slate-800">
-                  <h2 className="text-2xl font-normal text-center text-slate-800 mb-3">LƯU Ý</h2>
-                  <p>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</p>
-                  <p>- PHẦN THI NÓI BAO GỒM <strong>2 PARTS</strong>:</p>
-                  <p className="pl-3">• <strong>Part 1 (2 phút):</strong> Trả lời 4 câu hỏi ngắn (chờ 10s rồi thu âm).</p>
-                  <p className="pl-3">• <strong>Part 2 (5 phút):</strong> 1 phút chuẩn bị + 4 phút trình bày chủ đề.</p>
+                <div style={{ flex: '1 1 320px', fontSize: '14px', color: '#1e293b', lineHeight: 1.6 }}>
+                  <h2 style={{ margin: '0 0 10px 0', fontSize: '20px', fontWeight: 600 }}>LƯU Ý</h2>
+                  <p style={{ margin: '4px 0' }}>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</p>
+                  <p style={{ margin: '4px 0' }}>- PHẦN THI NÓI BAO GỒM <strong>2 PARTS</strong>:</p>
+                  <p style={{ margin: '4px 0 4px 12px' }}>• <strong>Part 1 (2 phút):</strong> Trả lời 4 câu hỏi ngắn (chờ 10s rồi thu âm).</p>
+                  <p style={{ margin: '4px 0 4px 12px' }}>• <strong>Part 2 (5 phút):</strong> 1 phút chuẩn bị + 4 phút trình bày chủ đề.</p>
                 </div>
               </div>
             )}
 
             {speakingPhase === 'p1_live' && (
-              <div className="bg-white border border-slate-200 rounded overflow-hidden">
-                <div className="bg-[#9e0b3a] text-white px-4 py-2 flex items-center justify-between text-xs sm:text-sm font-bold">
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
                   <span>{p1WaitSec > 0 ? `CHỜ ${p1WaitSec}s TRƯỚC KHI BẮT ĐẦU PART 1` : 'ĐANG THU ÂM PART 1'}</span>
                   <span>Còn lại: {speakingSec}s</span>
                 </div>
-                <div className="p-6 space-y-2.5 text-sm text-slate-800">
+                <div style={{ padding: '20px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {EXAM_DATA.speaking.part1Questions.map((q, idx) => (
-                    <div key={idx} className="font-medium">{q}</div>
+                    <div key={idx} style={{ fontWeight: 600 }}>{q}</div>
                   ))}
-                  <div className="pt-3 flex gap-3">
+                  <div style={{ paddingTop: '10px' }}>
                     <button
                       type="button"
                       onClick={advanceSpeaking}
-                      className="bg-[#e66775] text-white text-xs font-bold px-4 py-1.5 rounded cursor-pointer"
+                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
                     >
                       DỪNG THU / SANG PART 2
                     </button>
@@ -1223,60 +1416,64 @@ export default function FobiB1ExamPage() {
             )}
 
             {speakingPhase === 'p2_prep' && (
-              <div className="bg-white border border-slate-200 rounded overflow-hidden">
-                <div className="bg-slate-700 text-white px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm font-bold">
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
+                <div style={{ backgroundColor: '#334155', color: '#ffffff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
                   <span>CHUẨN BỊ PART 2 (1 PHÚT)</span>
                   <span>Còn lại: {speakingSec}s</span>
                 </div>
-                <div className="p-6 space-y-3 text-sm text-slate-800">
-                  <div className="font-bold text-base">Topic: {EXAM_DATA.speaking.part2Topic}</div>
-                  <ul className="list-disc pl-5 space-y-1">
+                <div style={{ padding: '20px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '16px' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
+                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
                     {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    onClick={advanceSpeaking}
-                    className="bg-[#22b8cf] text-white text-xs font-bold px-4 py-1.5 rounded cursor-pointer"
-                  >
-                    Bắt đầu nói ngay »
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={advanceSpeaking}
+                      style={{ backgroundColor: '#22b8cf', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
+                    >
+                      Bắt đầu nói ngay »
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
 
             {speakingPhase === 'p2_record' && (
-              <div className="bg-white border border-slate-200 rounded overflow-hidden">
-                <div className="bg-[#9e0b3a] text-white px-4 py-2 flex items-center justify-between text-xs sm:text-sm font-bold">
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
                   <span>ĐANG THU ÂM PART 2</span>
                   <span>Còn lại: {speakingSec}s</span>
                 </div>
-                <div className="p-6 space-y-3 text-sm text-slate-800">
-                  <div className="font-bold text-base">Topic: {EXAM_DATA.speaking.part2Topic}</div>
-                  <ul className="list-disc pl-5 space-y-1">
+                <div style={{ padding: '20px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '16px' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
+                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
                     {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    onClick={advanceSpeaking}
-                    className="bg-[#e66775] text-white text-xs font-bold px-4 py-1.5 rounded cursor-pointer"
-                  >
-                    DỪNG THU &amp; HOÀN TẤT
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={advanceSpeaking}
+                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
+                    >
+                      DỪNG THU &amp; HOÀN TẤT
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
 
             {speakingPhase === 'completed' && (
-              <div className="bg-white border border-slate-200 rounded-lg p-8 text-center space-y-4">
-                <h2 className="text-xl font-extrabold text-slate-900">BẠN ĐÃ HOÀN THÀNH PHẦN THI NÓI</h2>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '32px', textAlign: 'center' }}>
+                <h2 style={{ margin: '0 0 16px 0', fontSize: '20px', color: '#0f172a' }}>BẠN ĐÃ HOÀN THÀNH PHẦN THI NÓI</h2>
                 <button
                   type="button"
                   onClick={computeAndOpenResult}
-                  className="bg-[#e66775] hover:bg-[#d65261] text-white font-semibold text-xs px-5 py-2 rounded-full cursor-pointer"
+                  style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '13px', padding: '10px 24px', borderRadius: '999px', cursor: 'pointer' }}
                 >
                   KẾT THÚC BÀI THI &amp; XEM ĐIỂM
                 </button>
@@ -1286,20 +1483,29 @@ export default function FobiB1ExamPage() {
         )}
       </main>
 
-      <footer className="h-[54px] bg-[#e5e7eb] border-t border-slate-300 px-2 sm:px-4 flex items-center justify-between gap-2 overflow-x-auto flex-shrink-0">
-        <div className="flex items-center gap-2 sm:gap-3 flex-nowrap">
+      <footer style={{ height: '54px', backgroundColor: '#e5e7eb', borderTop: '1px solid #cbd5e1', padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', overflowX: 'auto', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'nowrap' }}>
           {SKILL_ORDER.map((sk) => {
             const partsCount = SKILL_PARTS[sk];
             const isLocked = Boolean(lockedSkills[sk]);
             const isCurSkill = currentSkill === sk;
             return (
-              <div key={sk} className="inline-flex items-stretch border border-slate-500 bg-white h-9 rounded-xs overflow-hidden flex-shrink-0">
+              <div key={sk} style={{ display: 'inline-flex', alignItems: 'stretch', border: '1px solid #64748b', backgroundColor: '#ffffff', height: '36px', borderRadius: '3px', overflow: 'hidden', flexShrink: 0 }}>
                 <div
-                  className={`min-w-[68px] px-2 flex flex-col items-center justify-center text-[11px] leading-tight text-white ${
-                    isLocked ? 'bg-slate-400 opacity-75' : isCurSkill ? 'bg-[#2f3363]' : 'bg-[#7c7f99]'
-                  }`}
+                  style={{
+                    minWidth: '68px',
+                    padding: '0 8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    textTransform: 'capitalize',
+                    color: '#ffffff',
+                    backgroundColor: isLocked ? '#94a3b8' : isCurSkill ? '#2f3363' : '#7c7f99',
+                  }}
                 >
-                  <span className="font-bold capitalize">{sk}</span>
+                  {sk}
                 </div>
                 {Array.from({ length: partsCount }, (_, idx) => idx + 1).map((p) => {
                   const active = isCurSkill && currentPart === p;
@@ -1309,9 +1515,16 @@ export default function FobiB1ExamPage() {
                       type="button"
                       disabled={isLocked}
                       onClick={() => goToSkillPart(sk, p)}
-                      className={`px-2.5 text-xs border-l border-slate-400 cursor-pointer disabled:cursor-not-allowed ${
-                        active ? 'bg-[#e65100] text-white font-bold' : 'bg-gray-50 text-gray-700 hover:bg-gray-200'
-                      }`}
+                      style={{
+                        padding: '0 10px',
+                        fontSize: '12px',
+                        border: 'none',
+                        borderLeft: '1px solid #94a3b8',
+                        cursor: isLocked ? 'not-allowed' : 'pointer',
+                        backgroundColor: active ? '#e65100' : '#f9fafb',
+                        color: active ? '#ffffff' : '#374151',
+                        fontWeight: active ? 700 : 400,
+                      }}
                     >
                       {sk === 'speaking' ? 'Speaking' : `Part ${p}`}
                     </button>
@@ -1325,7 +1538,7 @@ export default function FobiB1ExamPage() {
             <button
               type="button"
               onClick={handleNextStep}
-              className="w-8 h-8 rounded-full bg-[#22b8cf] border-2 border-[#1d4ed8] text-white inline-flex items-center justify-center cursor-pointer flex-shrink-0"
+              style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#22b8cf', border: '2px solid #1d4ed8', color: '#ffffff', fontWeight: 700, fontSize: '16px', cursor: 'pointer', flexShrink: 0 }}
             >
               ›
             </button>
@@ -1339,7 +1552,7 @@ export default function FobiB1ExamPage() {
               setSaveToast(true);
               window.setTimeout(() => setSaveToast(false), 1800);
             }}
-            className="bg-[#e66775] hover:bg-[#d65261] text-white font-semibold text-xs px-4 py-1.5 rounded-full cursor-pointer flex-shrink-0"
+            style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '7px 16px', borderRadius: '999px', cursor: 'pointer', flexShrink: 0 }}
           >
             LƯU BÀI
           </button>
@@ -1347,34 +1560,34 @@ export default function FobiB1ExamPage() {
       </footer>
 
       {saveToast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#43a047] text-white px-5 py-2 rounded shadow text-xs sm:text-sm font-semibold">
+        <div style={{ position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, backgroundColor: '#43a047', color: '#ffffff', padding: '8px 20px', borderRadius: '4px', fontSize: '13px', fontWeight: 700 }}>
           ✔ Phần thi đã được lưu!
         </div>
       )}
 
       {modalConfig && (
-        <div className="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 text-center space-y-4">
-            <h3 className="text-base font-bold text-[#e66775]">{modalConfig.title}</h3>
-            <div className="text-3xl font-extrabold text-[#e66775]">{modalConfig.fraction}</div>
-            <p className="text-sm font-bold text-slate-900">{modalConfig.question}</p>
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.45)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', maxWidth: '420px', width: '100%', padding: '24px', textAlign: 'center', boxShadow: '0 20px 30px rgba(0,0,0,0.2)' }}>
+            <h3 style={{ margin: '0 0 12px 0', fontSize: '16px', color: '#e66775' }}>{modalConfig.title}</h3>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#e66775', marginBottom: '12px' }}>{modalConfig.fraction}</div>
+            <p style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{modalConfig.question}</p>
             {modalConfig.lockWarning && (
-              <p className="text-xs italic text-red-600">
+              <p style={{ margin: '0 0 16px 0', fontSize: '12px', fontStyle: 'italic', color: '#dc2626' }}>
                 Lưu ý: sau khi chuyển sang kỹ năng tiếp theo, bạn sẽ không quay lại kỹ năng trước đó được nữa.
               </p>
             )}
-            <div className="flex items-center justify-center gap-4 pt-2">
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
               <button
                 type="button"
                 onClick={modalConfig.onConfirm}
-                className="bg-[#e66775] text-white text-xs font-bold px-6 py-2 rounded-full cursor-pointer"
+                style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 24px', borderRadius: '999px', cursor: 'pointer' }}
               >
                 Đồng ý
               </button>
               <button
                 type="button"
                 onClick={() => setModalConfig(null)}
-                className="bg-[#22b8cf] text-white text-xs font-bold px-6 py-2 rounded-full cursor-pointer"
+                style={{ backgroundColor: '#22b8cf', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 24px', borderRadius: '999px', cursor: 'pointer' }}
               >
                 Ở lại
               </button>
