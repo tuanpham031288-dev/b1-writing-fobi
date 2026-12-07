@@ -1,12 +1,15 @@
 export const metadata = {
-  title: 'FOBI - Hệ thống luyện thi Writing B1',
-  description: 'Phòng thi giả lập kỹ năng Viết B1 NNKC - Thầy Phạm Thanh Tuấn',
+  title: 'FOBI Language Testing System - B1',
+  description: 'Hệ thống luyện thi B1 NNKC',
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
-      <body style={{ margin: 0, padding: 0 }}>{children}</body>
+      <head>
+        <script src="https://cdn.tailwindcss.com"></script>
+      </head>
+      <body className="m-0 p-0">{children}</body>
     </html>
   );
 }
