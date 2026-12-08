@@ -9,10 +9,10 @@ export const STUDENT_ACCOUNTS = [
   { username: "26Y1010402", password: "1234", fullName: "Nguyễn Bảo Lam Trà", sbd: "B1-007", active: true },
   { username: "23k4040119", password: "1234", fullName: "Lê Hoàng Yến Nhi", sbd: "B1-008", active: true },
   { username: "26y1010108", password: "1234", fullName: "Thuý Hằng", sbd: "B1-009", active: true },
-  { username: "hv10", password: "1234", fullName: "Học viên 10", sbd: "B1-010", active: true },
+  { username: "23T6110045", password: "1234", fullName: "Lê Văn Tuấn Ngọc", sbd: "B1-010", active: true },
   // 20 TÀI KHOẢN CHỜ (Thầy chỉ cần đổi tên và mật khẩu khi có thêm học viên)
   { username: "DEMO", password: "1234", fullName: "Admin", sbd: "B1-W01", active: true },
-  { username: "wait02", password: "1234", fullName: "Tài khoản chờ 02", sbd: "B1-W02", active: true },
+  { username: "23T6110015", password: "1234", fullName: "Phan Võ Ngọc Hà", sbd: "B1-W02", active: true },
   { username: "wait03", password: "1234", fullName: "Tài khoản chờ 03", sbd: "B1-W03", active: true },
   { username: "wait04", password: "1234", fullName: "Tài khoản chờ 04", sbd: "B1-W04", active: true },
   { username: "wait05", password: "1234", fullName: "Tài khoản chờ 05", sbd: "B1-W05", active: true },
